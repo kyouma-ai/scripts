@@ -1,0 +1,24 @@
+#!name = 联通余量查询 (Home接口)
+#!desc = 抓取中国联通 App 首页 queryUserInfoSeven 接口凭据，定时查询剩余流量、话费、语音与积分，支持低流量阈值预警
+#!author = kyouma-ai
+#!homepage = https://github.com/kyouma-ai/scripts
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+#!tag = 工具,查询
+#!type = normal
+
+[Argument]
+enableCookie = switch,true,type=boolean,tag=获取凭据,desc=打开联通 App 首页自动保存凭据，抓取成功后建议关闭
+enableCron = switch,true,type=boolean,tag=定时查询,desc=开启或关闭定时查询任务
+cronExpression = input,"0 9,21 * * *",type=string,tag=定时表达式,desc=默认每天 9:00 与 21:00 执行（支持 5 段或 6 段 Cron）
+lowFlowGB = input,0,type=number,tag=低流量预警(GB),desc=剩余通用流量低于此值(GB)时推送提醒；填 0 表示每次查询都推送
+
+[Script]
+# 1. 抓取首页查询请求的 URL、Cookie 与 UA
+request if ${url} ~= /^https:\/\/m\.client\.10010\.com\/mobileserviceimportant\/home\/queryUserInfoSeven(?:\?|$)/ && ${request.method} == "GET" then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/unicom_flow.js") with enable=${enableCookie}, timeout=10, tag="联通获取凭据"
+
+# 2. 定时查询余量（受 lowFlowGB 阈值控制）
+cron ${cronExpression} then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/unicom_flow.js", {${lowFlowGB}}) with enable=${enableCron}, timeout=15, tag="联通定时查流量"
+
+[Mitm]
+hostname = m.client.10010.com

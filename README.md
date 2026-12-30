@@ -19,6 +19,7 @@ scripts/
 | 插件名称 | 简介 | Raw 订阅地址 | 一键安装 |
 | --- | --- | --- | --- |
 | IP 质量简易检测 | 检测节点出口 IP 基础信息、原生/广播属性、IP 类型（家宽/移动蜂窝/机房）、多源风险评分与地区一致性（IPPure / Net.Coffee / ProxyCheck / ip-api.com），并支持并发实测 Claude / ChatGPT / Gemini / Grok 真实解锁状态 | [ip_quality_lite.lpx](https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/plugins/ip_quality_lite.lpx) | [导入 Loon](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fkyouma-ai%2Fscripts%2Fmain%2Floon%2Fplugins%2Fip_quality_lite.lpx) |
+| 联通余量查询 (Home接口) | 抓取中国联通 App 首页 `queryUserInfoSeven` 接口凭据，定时查询剩余流量、话费、语音与积分，支持低流量阈值预警与凭据失效提醒去重 | [unicom_flow.lpx](https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/plugins/unicom_flow.lpx) | [导入 Loon](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fkyouma-ai%2Fscripts%2Fmain%2Floon%2Fplugins%2Funicom_flow.lpx) |
 
 ### 致谢
 
