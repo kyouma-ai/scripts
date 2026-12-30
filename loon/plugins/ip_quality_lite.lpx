@@ -1,0 +1,18 @@
+#!name = IP 质量简易检测
+#!desc = 面向海外 AI 与流媒体场景的轻量 Generic 插件：检测出口 IP 基础信息、原生/广播与 IP 类型（含移动蜂窝），综合 IPPure、Net.Coffee、ProxyCheck 与 ip-api.com 评估多源风险与地区一致性，并并发实测 Claude、ChatGPT、Gemini、Grok 真实解锁状态
+#!author = kyouma-ai
+#!homepage = https://github.com/kyouma-ai/scripts
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+#!tag = 工具,IP检测
+#!type = normal
+
+[Argument]
+enabled = switch,true,type=boolean,tag=启用脚本,desc=是否启用 IP 质量检测入口
+timeout = input,15,type=number,tag=超时时间(秒),desc=单次检测脚本超时时间（建议 10-30 秒，超时前会自动输出已完成结果）
+check_ai = switch,true,type=boolean,tag=AI解锁实测,desc=并发实测 Claude / ChatGPT / Gemini / Grok 真实解锁状态
+mask_ip = switch,false,type=boolean,tag=IP打码,desc=对出口 IP 末段打码，便于截图分享
+notify = switch,false,type=boolean,tag=推送通知,desc=检测完成后额外发送系统通知
+
+[Script]
+generic then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/ip_quality_lite.js", {${timeout}, ${check_ai}, ${mask_ip}, ${notify}}) with enable=${enabled}, timeout=${timeout}, img_url="checkmark.shield.system", tag="IP质量检测"
