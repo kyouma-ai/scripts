@@ -1,0 +1,24 @@
+#!name = 115 积分签到
+#!desc = 捕获 115 App 积分签到接口凭据，动态生成签名并定时执行每日积分签到
+#!author = kyouma-ai
+#!homepage = https://github.com/kyouma-ai/scripts
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+#!tag = 签到,定时任务
+#!type = normal
+
+[Argument]
+enableCapture = switch,true,type=boolean,tag=获取凭据,desc=开启后打开 115 App 进入积分签到页（或点击签到）自动保存凭据，成功后建议关闭
+enableCron = switch,true,type=boolean,tag=定时签到,desc=开启或关闭每日定时自动签到
+cronExpression = input,"10 8 * * *",type=string,tag=定时表达式,desc=标准 Cron 表达式（默认每天 08:10 执行）
+notifyAlways = switch,true,type=boolean,tag=成功也推送通知,desc=关闭后仅在签到失败或凭据过期时推送
+
+[Script]
+# 1. 捕获 115 积分签到请求的 Cookie 与设备参数
+request if ${url} ~= /^https:\/\/proapi\.115\.com\/ios\/2\.0\/user\/points_sign(?:\?|$)/ && (${request.method} == "GET" || ${request.method} == "POST") then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/115_points_sign.js") with enable=${enableCapture}, requires_body=true, timeout=10, tag="115签到获取凭据"
+
+# 2. 每日定时执行积分签到
+cron ${cronExpression} then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/115_points_sign.js", {${notifyAlways}}) with enable=${enableCron}, timeout=15, tag="115定时签到"
+
+[Mitm]
+hostname = proapi.115.com
