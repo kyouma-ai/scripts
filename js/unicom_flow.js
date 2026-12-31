@@ -1,5 +1,5 @@
 /*
- * Loon Script v2 - 中国联通首页余量查询 (queryUserInfoSeven)
+ * 跨端脚本（Loon / Surge / Stash / Shadowrocket）- 中国联通首页余量查询 (queryUserInfoSeven)
  * 支持：自动抓取凭据（防抖与防自触发） + 定时查询与低流量阈值预警 + 凭据过期提醒去重
  */
 
@@ -27,6 +27,124 @@ const UNIT_TO_GB = {
   K: 1 / (1024 * 1024),
   B: 1 / (1024 * 1024 * 1024),
 };
+
+function isLoonRuntime() {
+  return typeof $loon !== "undefined";
+}
+
+function safeDecodeURIComponent(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch (_) {
+    return value;
+  }
+}
+
+function parseArguments(raw) {
+  if (raw === null || raw === undefined) return {};
+  if (typeof raw === "object") {
+    return Array.isArray(raw) ? {} : Object.assign({}, raw);
+  }
+  if (typeof raw !== "string") return {};
+
+  const trimmed = raw.trim();
+  if (!trimmed) return {};
+
+  if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed;
+      }
+    } catch (_) {
+      // 非合法 JSON，继续按 query string 解析
+    }
+  }
+
+  const result = {};
+  const pairs = trimmed.split("&");
+  for (let i = 0; i < pairs.length; i++) {
+    const pair = pairs[i];
+    if (!pair) continue;
+
+    const eqIdx = pair.indexOf("=");
+    const rawKey = eqIdx >= 0 ? pair.slice(0, eqIdx) : pair;
+    const rawVal = eqIdx >= 0 ? pair.slice(eqIdx + 1) : "";
+    const key = safeDecodeURIComponent(rawKey).trim();
+    if (!key) continue;
+
+    result[key] = safeDecodeURIComponent(rawVal).trim();
+  }
+  return result;
+}
+
+function readBooleanArg(args, key, fallback) {
+  if (!args || typeof args !== "object" || !Object.prototype.hasOwnProperty.call(args, key)) {
+    return fallback;
+  }
+  const raw = args[key];
+  if (typeof raw === "boolean") return raw;
+  if (typeof raw === "number") {
+    if (raw === 1) return true;
+    if (raw === 0) return false;
+    return fallback;
+  }
+  if (typeof raw === "string") {
+    const lowered = raw.trim().toLowerCase();
+    if (lowered === "true" || lowered === "1") return true;
+    if (lowered === "false" || lowered === "0") return false;
+  }
+  return fallback;
+}
+
+function readNumberArg(args, key, fallback) {
+  if (!args || typeof args !== "object" || !Object.prototype.hasOwnProperty.call(args, key)) {
+    return fallback;
+  }
+  const raw = args[key];
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? raw : fallback;
+  }
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return fallback;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+  return fallback;
+}
+
+function buildHttpOptions({
+  url,
+  headers,
+  body,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+  direct = false,
+  autoCookie = false,
+} = {}) {
+  const isLoon = isLoonRuntime();
+  const options = {
+    url,
+    timeout: isLoon ? timeoutMs : Math.max(1, Math.ceil(timeoutMs / 1000)),
+    "auto-cookie": Boolean(autoCookie),
+  };
+
+  if (headers !== undefined) {
+    options.headers = headers;
+  }
+  if (body !== undefined) {
+    options.body = body;
+  }
+  if (direct) {
+    if (isLoon) {
+      options.node = "DIRECT";
+    } else {
+      options.policy = "DIRECT";
+    }
+  }
+
+  return options;
+}
 
 function createFinisher() {
   let doneCalled = false;
@@ -77,16 +195,9 @@ function truncateText(text, maxLen = LOG_SNIPPET_MAX_LEN) {
 }
 
 function parseLowFlowThreshold(argument) {
-  if (!argument || typeof argument !== "object") return 0;
-  const raw = argument.lowFlowGB;
-  if (typeof raw === "number") {
-    return Number.isFinite(raw) && raw > 0 ? raw : 0;
-  }
-  if (typeof raw === "string" && raw.trim() !== "") {
-    const parsed = Number(raw.trim());
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-  }
-  return 0;
+  const args = parseArguments(argument);
+  const value = readNumberArg(args, "lowFlowGB", 0);
+  return value > 0 ? value : 0;
 }
 
 /**
@@ -204,12 +315,11 @@ function saveAuth() {
 }
 
 function fetchUserInfo(auth, callback) {
-  const requestOptions = {
+  const requestOptions = buildHttpOptions({
     url: auth.url,
-    timeout: REQUEST_TIMEOUT_MS,
-    alpn: "h2",
-    node: "DIRECT",
-    "auto-cookie": false,
+    timeoutMs: REQUEST_TIMEOUT_MS,
+    direct: true,
+    autoCookie: false,
     headers: {
       cookie: auth.cookie,
       "user-agent": auth.ua,
@@ -217,7 +327,10 @@ function fetchUserInfo(auth, callback) {
       "accept-language": "zh-Hans-CN;q=1.0",
       [PROBE_HEADER]: PROBE_HEADER_VALUE,
     },
-  };
+  });
+  if (isLoonRuntime()) {
+    requestOptions.alpn = "h2";
+  }
   $httpClient.get(requestOptions, callback);
 }
 
@@ -397,6 +510,11 @@ if (typeof module !== "undefined" && module.exports) {
     EXPIRED_NOTIFY_KEY,
     PROBE_HEADER,
     PROBE_HEADER_VALUE,
+    isLoonRuntime,
+    parseArguments,
+    readBooleanArg,
+    readNumberArg,
+    buildHttpOptions,
     createFinisher,
     getHeader,
     normalizeCookie,

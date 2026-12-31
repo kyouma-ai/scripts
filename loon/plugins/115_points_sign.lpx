@@ -4,7 +4,7 @@
 #!homepage = https://github.com/kyouma-ai/scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/1024px/115.png
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 #!tag = 签到,定时任务
 #!type = normal
 
@@ -16,10 +16,10 @@ notifyAlways = switch,true,type=boolean,tag=成功也推送通知,desc=关闭后
 
 [Script]
 # 1. 捕获 115 积分签到请求的 Cookie 与设备参数
-request if ${url} ~= /^https:\/\/proapi\.115\.com\/ios\/2\.0\/user\/points_sign(?:\?|$)/ && (${request.method} == "GET" || ${request.method} == "POST") then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/115_points_sign.js") with enable=${enableCapture}, requires_body=true, timeout=10, tag="115签到获取凭据"
+request if ${url} ~= /^https:\/\/proapi\.115\.com\/ios\/2\.0\/user\/points_sign(?:\?|$)/ && (${request.method} == "GET" || ${request.method} == "POST") then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/js/115_points_sign.js") with enable=${enableCapture}, requires_body=true, timeout=10, tag="115签到获取凭据"
 
 # 2. 每日定时执行积分签到
-cron ${cronExpression} then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/115_points_sign.js", {${notifyAlways}}) with enable=${enableCron}, timeout=15, tag="115定时签到"
+cron ${cronExpression} then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/js/115_points_sign.js", {${notifyAlways}}) with enable=${enableCron}, timeout=15, tag="115定时签到"
 
 [Mitm]
 hostname = proapi.115.com

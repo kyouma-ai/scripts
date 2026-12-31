@@ -4,7 +4,7 @@
 #!homepage = https://github.com/kyouma-ai/scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/1024px/ChinaUnicom.png
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 #!tag = 工具,查询
 #!type = normal
 
@@ -16,10 +16,10 @@ lowFlowGB = input,0,type=number,tag=低流量预警(GB),desc=剩余通用流量�
 
 [Script]
 # 1. 抓取首页查询请求的 URL、Cookie 与 UA
-request if ${url} ~= /^https:\/\/m\.client\.10010\.com\/mobileserviceimportant\/home\/queryUserInfoSeven(?:\?|$)/ && ${request.method} == "GET" then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/unicom_flow.js") with enable=${enableCookie}, timeout=10, tag="联通获取凭据"
+request if ${url} ~= /^https:\/\/m\.client\.10010\.com\/mobileserviceimportant\/home\/queryUserInfoSeven(?:\?|$)/ && ${request.method} == "GET" then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/js/unicom_flow.js") with enable=${enableCookie}, timeout=10, tag="联通获取凭据"
 
 # 2. 定时查询余量（受 lowFlowGB 阈值控制）
-cron ${cronExpression} then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/unicom_flow.js", {${lowFlowGB}}) with enable=${enableCron}, timeout=15, tag="联通定时查流量"
+cron ${cronExpression} then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/js/unicom_flow.js", {${lowFlowGB}}) with enable=${enableCron}, timeout=15, tag="联通定时查流量"
 
 [Mitm]
 hostname = m.client.10010.com

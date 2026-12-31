@@ -4,7 +4,7 @@
 #!homepage = https://github.com/kyouma-ai/scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/1024px/Node_detection_tool.png
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 #!tag = 工具,IP检测
 #!type = normal
 
@@ -16,4 +16,4 @@ mask_ip = switch,false,type=boolean,tag=IP打码,desc=对出口 IP 末段打码�
 notify = switch,false,type=boolean,tag=推送通知,desc=检测完成后额外发送系统通知
 
 [Script]
-generic then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/scripts/ip_quality_lite.js", {${timeout}, ${check_ai}, ${mask_ip}, ${notify}}) with enable=${enabled}, timeout=${timeout}, img_url="checkmark.shield.system", tag="IP质量检测"
+generic then script("https://raw.githubusercontent.com/kyouma-ai/scripts/main/loon/js/ip_quality_lite.js", {${timeout}, ${check_ai}, ${mask_ip}, ${notify}}) with enable=${enabled}, timeout=${timeout}, img_url="checkmark.shield.system", tag="IP质量检测"
