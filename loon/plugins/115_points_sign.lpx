@@ -2,6 +2,7 @@
 #!desc = 捕获 115 App 积分签到接口凭据，动态生成签名并定时执行每日积分签到
 #!author = kyouma-ai
 #!homepage = https://github.com/kyouma-ai/scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/1024px/115.png
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-30
 #!tag = 签到,定时任务

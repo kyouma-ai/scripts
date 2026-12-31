@@ -2,6 +2,7 @@
 #!desc = 抓取中国联通 App 首页 queryUserInfoSeven 接口凭据，定时查询剩余流量、话费、语音与积分，支持低流量阈值预警
 #!author = kyouma-ai
 #!homepage = https://github.com/kyouma-ai/scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/1024px/ChinaUnicom.png
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-30
 #!tag = 工具,查询

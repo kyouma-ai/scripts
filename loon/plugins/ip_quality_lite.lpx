@@ -2,6 +2,7 @@
 #!desc = 面向海外 AI 与流媒体场景的轻量 Generic 插件：检测出口 IP 基础信息、原生/广播与 IP 类型（含移动蜂窝），综合 IPPure、Net.Coffee、ProxyCheck 与 ip-api.com 评估多源风险与地区一致性，并并发实测 Claude、ChatGPT、Gemini、Grok 真实解锁状态
 #!author = kyouma-ai
 #!homepage = https://github.com/kyouma-ai/scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/1024px/Node_detection_tool.png
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-30
 #!tag = 工具,IP检测
